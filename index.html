@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lab Mate Pro</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+    
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.6);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --radius-l: 24px;
+            --radius-m: 16px;
+            --nav-width: 270px;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Prompt', sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            color: var(--text-main);
+            background: linear-gradient(45deg, #0f172a, #1e1b4b, #312e81, #4c1d95);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glass Effect Utility - FIXED WHITE CORNERS HERE */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            border-radius: var(--radius-l);
+            /* Important fix for white corners artifacts: */
+            overflow: hidden; 
+            background-clip: padding-box;
+        }
+
+        /* Sidebar & Nav */
+        .sidebar {
+            width: var(--nav-width);
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            display: flex; flex-direction: column; padding: 30px 24px; z-index: 20;
+            /* Fix overflow here too just in case */
+            overflow: hidden;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 50px; padding-left: 8px; }
+        .brand i { font-size: 2.2rem; color: #a5b4fc; filter: drop-shadow(0 0 8px var(--primary-glow)); }
+        .brand span { font-size: 1.6rem; font-weight: 700; letter-spacing: 1px; background: linear-gradient(to right, #a5b4fc, #c4b5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .nav-menu { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+            border-radius: var(--radius-m); cursor: pointer; color: var(--text-muted);
+            font-weight: 500; transition: all 0.3s ease; font-size: 0.95rem;
+            border: 1px solid transparent;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.1); color: white; border-color: rgba(255,255,255,0.2); }
+        .nav-item.active {
+            background: rgba(99, 102, 241, 0.25);
+            color: white; font-weight: 600;
+            border: 1px solid rgba(165, 180, 252, 0.5);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+        .nav-item i { font-size: 1.4rem; }
+
+        /* Main Content */
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; position: relative; }
+        .tool-section { display: none; animation: slideUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); height: 100%; padding-bottom: 60px;}
+        .tool-section.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        
+        header { margin-bottom: 35px; }
+        h2 { font-size: 2.2rem; margin: 0; color: #f8fafc; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        .subtitle { color: #94a3b8; margin-top: 8px; font-weight: 300; font-size: 1.1rem; }
+        
+        .tool-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px; align-items: start; }
+        
+        .card { padding: 35px; }
+        
+        .input-group { margin-bottom: 28px; }
+        .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        label { font-size: 0.95rem; font-weight: 600; color: #e2e8f0; letter-spacing: 0.5px; text-transform: uppercase; }
+        
+        .badge-container { display: flex; gap: 8px; }
+        .badge {
+            font-size: 0.8rem;
+            background: rgba(255,255,255,0.05);
+            color: #cbd5e1; padding: 6px 12px; border-radius: 20px; cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.2); transition: 0.3s; font-weight: 500;
+        }
+        .badge:hover { background: rgba(99, 102, 241, 0.3); color: white; border-color: #818cf8; box-shadow: 0 0 10px var(--primary-glow); }
+        
+        .input-wrapper {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-m);
+            overflow: hidden; /* Fix inner overflow */
+            transition: 0.3s;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .input-wrapper:focus-within {
+            border-color: #818cf8;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2), 0 0 15px var(--primary-glow);
+            background: rgba(0,0,0,0.3);
+        }
+        input[type="number"] {
+            flex: 1; border: none; padding: 16px; font-size: 1.15rem; outline: none;
+            font-family: 'Prompt'; color: white; background: transparent;
+        }
+        input[type="number"]::placeholder { color: rgba(255,255,255,0.3); }
+        select {
+            border: none; background: rgba(255,255,255,0.05);
+            border-left: 1px solid rgba(255,255,255,0.1);
+            padding: 0 20px; font-family: 'Prompt'; color: white;
+            cursor: pointer; outline: none; font-weight: 600;
+        }
+        select option { background: #1e293b; color: white; }
+        
+        .info-card {
+            position: relative; overflow: hidden; /* Ensure content stays inside */
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .info-card.blue-tint { background: rgba(79, 70, 229, 0.2); }
+        .info-card.green-tint { background: rgba(16, 185, 129, 0.2); }
+        .info-card.orange-tint { background: rgba(249, 115, 22, 0.2); }
+        .info-card.purple-tint { background: rgba(139, 92, 246, 0.2); }
+        .info-card.pink-tint { background: rgba(219, 39, 119, 0.2); }
+
+        .info-card h3 { color: white; margin-top: 0; display: flex; align-items: center; gap: 10px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .info-card::after {
+            content: ''; position: absolute; top: -60px; right: -60px; width: 180px; height: 180px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%; pointer-events: none; filter: blur(20px);
+        }
+
+        .result-display {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-m); padding: 25px; margin-top: 25px;
+            overflow: hidden;
+        }
+        .res-row { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .res-val { font-size: 1.6rem; font-weight: 700; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+        .res-unit { color: rgba(255, 255, 255, 0.7); }
+
+        .neon-blue { color: #60a5fa; text-shadow: 0 0 8px rgba(37, 99, 235, 0.5); }
+        .neon-green { color: #34d399; text-shadow: 0 0 8px rgba(5, 150, 105, 0.5); }
+        .neon-orange { color: #fb923c; text-shadow: 0 0 8px rgba(234, 88, 12, 0.5); }
+        .neon-purple { color: #a78bfa; text-shadow: 0 0 8px rgba(124, 58, 237, 0.5); }
+        .neon-pink { color: #f472b6; text-shadow: 0 0 8px rgba(219, 39, 119, 0.5); }
+
+        /* Guide Box - FIXED */
+        .guide-box {
+            margin-top: 35px;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(136, 184, 255, 0.3);
+            box-shadow: 0 20px 40px -5px rgba(0,0,0,0.4);
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            /* Ensure the header doesn't bleed out */
+            border-radius: var(--radius-l);
+            overflow: hidden; 
+        }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .guide-header {
+            background: rgba(255,255,255,0.08);
+            padding: 18px 25px; font-weight: 600; color: #e2e8f0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 1.1rem; letter-spacing: 0.5px;
+        }
+        .guide-content { padding: 25px; }
+        .step-item { display: flex; gap: 15px; margin-bottom: 20px; }
+        .step-item:last-child { margin-bottom: 0; }
+        .step-num { 
+            width: 32px; height: 32px; background: rgba(99, 102, 241, 0.8); 
+            color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            font-weight: 700; flex-shrink: 0; font-size: 0.9rem; 
+            box-shadow: 0 0 10px var(--primary-glow); border: 1px solid rgba(255,255,255,0.4); 
+        }
+        .step-text h4 { margin: 0 0 5px 0; font-size: 1.05rem; color: #f1f5f9; }
+        .step-text p { margin: 0; font-size: 0.9rem; color: #cbd5e1; line-height: 1.5; }
+        .step-highlight { color: #818cf8; background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.4); padding: 2px 6px; border-radius: 4px; }
+
+        .table-wrap { border: 1px solid rgba(255, 255, 255, 0.2); border-radius: var(--radius-m); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; background: transparent; }
+        th { background: rgba(0,0,0,0.3); color: #e2e8f0; font-weight: 600; padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        td { padding: 14px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); color: #cbd5e1; }
+
+        .yield-bar-bg { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); height: 14px; border-radius: 7px; margin-top: 10px; overflow: hidden; }
+        .yield-bar-fill { height: 100%; background: linear-gradient(90deg, #34d399, #10b981); box-shadow: 0 0 15px rgba(16, 185, 129, 0.5); border-radius: 7px; width: 0%; transition: width 0.5s; }
+
+        @media (max-width: 900px) { .tool-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) {
+            body { flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+            .sidebar {
+                width: 100%; height: auto; position: fixed; bottom: 0; left: 0; flex-direction: row;
+                padding: 12px; border-right: none; border-top: 1px solid rgba(255,255,255,0.2);
+                justify-content: space-around; background: rgba(15, 23, 42, 0.95);
+            }
+            .brand { display: none; }
+            .nav-menu { flex-direction: row; width: 100%; justify-content: space-between; gap: 5px; }
+            .nav-item { flex-direction: column; gap: 6px; padding: 10px; border-radius: 12px; font-size: 0.75rem; background: transparent; border: none; }
+            .nav-item.active { background: rgba(99, 102, 241, 0.3); box-shadow: none; border: 1px solid rgba(165, 180, 252, 0.3); }
+            .nav-item i { font-size: 1.5rem; }
+            .main-content { padding: 25px 20px 110px 20px; overflow: visible; }
+            h2 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="sidebar glass">
+    <div class="brand"><i class="ph-fill ph-flask"></i><span>LabMate Pro</span></div>
+    <ul class="nav-menu">
+        <li class="nav-item active" onclick="nav('molarity', this)"><i class="ph ph-test-tube"></i><span>Molarity Check</span></li>
+        <li class="nav-item" onclick="nav('prep', this)"><i class="ph ph-scales"></i><span>Prepare Solution</span></li>
+        <li class="nav-item" onclick="nav('dilution', this)"><i class="ph ph-drop"></i><span>Dilution</span></li>
+        <li class="nav-item" onclick="nav('serial', this)"><i class="ph ph-steps"></i><span>Serial Dilution</span></li>
+        <li class="nav-item" onclick="nav('liquid', this)"><i class="ph ph-drop-half-bottom"></i><span>Liquid Stock</span></li>
+        <li class="nav-item" onclick="nav('yield', this)"><i class="ph ph-chart-pie-slice"></i><span>Percent Yield</span></li>
+    </ul>
+</nav>
+
+<main class="main-content">
+    <section id="molarity" class="tool-section active">
+        <header><h2>Molarity Checker</h2><p class="subtitle">Calculate concentration from known mass</p></header>
+        <div class="tool-grid">
+            <div class="card glass">
+                <div class="input-group"><div class="label-row"><label>Molecular Weight (MW)</label><div class="badge-container"><span class="badge" onclick="setMW('mol_mw', 58.44)">NaCl</span><span class="badge" onclick="setMW('mol_mw', 180.16)">Glucose</span></div></div><div class="input-wrapper"><input type="number" id="mol_mw" placeholder="g/mol" oninput="calcMolarity()"></div></div>
+                <div class="input-group"><label>Solute Mass used</label><div class="input-wrapper"><input type="number" id="mol_mass" placeholder="0" oninput="calcMolarity()"><select id="mol_mass_unit" onchange="calcMolarity()"><option value="1">g</option><option value="0.001">mg</option></select></div></div>
+                <div class="input-group"><label>Total Volume</label><div class="input-wrapper"><input type="number" id="mol_vol" placeholder="0" oninput="calcMolarity()"><select id="mol_vol_unit" onchange="calcMolarity()"><option value="1">L</option><option value="0.001" selected>mL</option></select></div></div>
+            </div>
+            <div class="card glass info-card blue-tint">
+                <h3><i class="ph ph-function"></i> Result</h3>
+                <div class="result-display">
+                    <label style="color:var(--text-muted); font-size:0.85rem;">FINAL CONCENTRATION</label>
+                    <div class="res-row" style="margin-top:15px;"><div><span class="res-val neon-blue" id="res_m">-</span> <span class="res-unit">M</span></div></div>
+                    <div class="res-row"><div><span class="res-val neon-blue" id="res_mm" style="font-size:1.2rem;">-</span> <span class="res-unit">mM</span></div></div>
+                </div>
+            </div>
+        </div>
+        <div id="mol_guide" class="guide-box">
+            <div class="guide-header"><i class="ph ph-clipboard-text"></i> Interpretation & Next Steps</div>
+            <div class="guide-content" id="mol_guide_content"></div>
+        </div>
+    </section>
+
+    <section id="prep" class="tool-section">
+        <header><h2>Solution Preparation</h2><p class="subtitle">Recipe for making a specific concentration</p></header>
+        <div class="tool-grid">
+            <div class="card glass">
+                <div class="input-group"><div class="label-row"><label>Molecular Weight (MW)</label><div class="badge-container"><span class="badge" onclick="setMW('prep_mw', 40.00)">NaOH</span><span class="badge" onclick="setMW('prep_mw', 158.03)">KMnO4</span><span class="badge" onclick="setMW('prep_mw', 74.55)">KCl</span></div></div><div class="input-wrapper"><input type="number" id="prep_mw" oninput="calcPrep()"></div></div>
+                <div class="input-group"><label>Target Concentration</label><div class="input-wrapper"><input type="number" id="prep_conc" oninput="calcPrep()"><select id="prep_conc_unit" onchange="calcPrep()"><option value="1">M</option><option value="0.001">mM</option></select></div></div>
+                <div class="input-group"><label>Target Volume</label><div class="input-wrapper"><input type="number" id="prep_vol" oninput="calcPrep()"><select id="prep_vol_unit" onchange="calcPrep()"><option value="1">L</option><option value="0.001" selected>mL</option></select></div></div>
+            </div>
+            <div class="card glass info-card green-tint">
+                <h3><i class="ph ph-scales"></i> Mass Required</h3>
+                <div class="result-display">
+                    <label style="color:var(--text-muted); font-size:0.85rem;">WEIGH THIS AMOUNT</label>
+                    <div class="res-row" style="margin-top:15px;"><span class="res-val neon-green" id="prep_res_g">-</span> <span class="res-unit">g</span></div>
+                    <div class="res-row"><span class="res-val neon-green" id="prep_res_mg" style="font-size:1.2rem;">-</span> <span class="res-unit">mg</span></div>
+                </div>
+            </div>
+        </div>
+        <div id="prep_guide" class="guide-box">
+            <div class="guide-header"><i class="ph ph-list-numbers"></i> Step-by-Step Procedure</div>
+            <div class="guide-content" id="prep_guide_content"></div>
+        </div>
+    </section>
+
+    <section id="dilution" class="tool-section">
+        <header><h2>Simple Dilution</h2><p class="subtitle">Dilute stock solution (C₁V₁ = C₂V₂)</p></header>
+        <div class="tool-grid">
+            <div class="card glass">
+                <div class="input-group"><label>Stock Conc (C₁)</label><div class="input-wrapper"><input type="number" id="dil_c1" oninput="calcDil()"><select id="dil_c1_unit" onchange="calcDil()"><option value="1">M</option><option value="0.001">mM</option></select></div></div>
+                <div class="input-group"><label>Target Conc (C₂)</label><div class="input-wrapper"><input type="number" id="dil_c2" oninput="calcDil()"><select id="dil_c2_unit" onchange="calcDil()"><option value="1">M</option><option value="0.001" selected>mM</option></select></div></div>
+                <div class="input-group"><label>Target Volume (V₂)</label><div class="input-wrapper"><input type="number" id="dil_v2" oninput="calcDil()"><select id="dil_v2_unit" onchange="calcDil()"><option value="1">L</option><option value="0.001" selected>mL</option></select></div></div>
+            </div>
+            <div class="card glass info-card orange-tint">
+                <h3><i class="ph ph-drop"></i> Volume to Add</h3>
+                <div class="result-display">
+                    <label style="color:var(--text-muted); font-size:0.85rem;">PIPETTE THIS STOCK</label>
+                    <div class="res-row" style="margin-top:15px;"><span class="res-val neon-orange" id="dil_res_v1">-</span></div>
+                </div>
+            </div>
+        </div>
+        <div id="dil_guide" class="guide-box">
+            <div class="guide-header"><i class="ph ph-flask"></i> Laboratory Procedure</div>
+            <div class="guide-content" id="dil_guide_content"></div>
+        </div>
+    </section>
+
+    <section id="serial" class="tool-section">
+        <header><h2>Serial Dilution</h2><p class="subtitle">Step-by-step dilution protocol</p></header>
+        <div class="card glass">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:25px; margin-bottom:25px;">
+                <div class="input-group"><label>Start Conc.</label><div class="input-wrapper"><input type="number" id="ser_conc" value="100" oninput="calcSerial()"><select id="ser_unit" onchange="calcSerial()"><option value="mM">mM</option><option value="M">M</option></select></div></div>
+                <div class="input-group"><label>Dilution Factor (Fold)</label><div class="input-wrapper"><input type="number" id="ser_fac" value="2" oninput="calcSerial()"></div></div>
+                <div class="input-group"><label>Total Vol per Tube</label><div class="input-wrapper"><input type="number" id="ser_vol" value="1" oninput="calcSerial()"><select id="ser_vol_unit" onchange="calcSerial()"><option value="0.001">mL</option><option value="0.000001">µL</option></select></div></div>
+                <div class="input-group"><label>Number of Steps</label><div class="input-wrapper"><input type="number" id="ser_steps" value="5" oninput="calcSerial()"></div></div>
+            </div>
+            
+            <div id="serial_summary" style="background:rgba(16, 185, 129, 0.15); border:1px solid rgba(16, 185, 129, 0.3); padding:20px; border-radius:var(--radius-m); margin-bottom:20px; display:none; backdrop-filter:blur(5px);">
+            </div>
+
+            <div class="table-wrap glass" id="serial_table" style="box-shadow:none;"></div>
+        </div>
+    </section>
+
+    <section id="liquid" class="tool-section">
+        <header><h2>Liquid Stock</h2><p class="subtitle">Convert Density/Purity to Molarity</p></header>
+        <div class="tool-grid">
+            <div class="card glass">
+                 <div class="input-group"><div class="label-row"><label>Quick Select</label><div class="badge-container"><span class="badge" onclick="fillLiquid('HCl')">HCl 37%</span><span class="badge" onclick="fillLiquid('H2SO4')">H2SO4 98%</span><span class="badge" onclick="fillLiquid('Ethanol')">Ethanol</span></div></div></div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;"><div class="input-group"><label>Density (g/mL)</label><div class="input-wrapper"><input type="number" id="liq_rho" oninput="calcLiquid()"></div></div><div class="input-group"><label>Purity (% w/w)</label><div class="input-wrapper"><input type="number" id="liq_pct" oninput="calcLiquid()"></div></div></div>
+                <div class="input-group"><label>Molecular Weight (MW)</label><div class="input-wrapper"><input type="number" id="liq_mw" oninput="calcLiquid()"></div></div>
+            </div>
+            <div class="card glass info-card purple-tint"><h3><i class="ph ph-flask"></i> Result</h3><div class="result-display"><label style="color:var(--text-muted);">MOLARITY</label><div class="res-row" style="margin-top:15px;"><span class="res-val neon-purple" id="liq_res_m">-</span> <span class="res-unit">M</span></div></div></div>
+        </div>
+        <div id="liq_guide" class="guide-box">
+             <div class="guide-header"><i class="ph ph-warning-diamond"></i> Handling & Usage</div>
+             <div class="guide-content" id="liq_guide_content"></div>
+         </div>
+    </section>
+
+    <section id="yield" class="tool-section">
+        <header><h2>Percent Yield</h2><p class="subtitle">Experimental Efficiency</p></header>
+        <div class="tool-grid">
+            <div class="card glass">
+                <div class="input-group"><label>Theoretical Yield (g)</label><div class="input-wrapper"><input type="number" id="yld_theo" oninput="calcYield()"></div></div>
+                <div class="input-group"><label>Actual Yield (g)</label><div class="input-wrapper"><input type="number" id="yld_act" oninput="calcYield()"></div></div>
+            </div>
+            <div class="card glass info-card pink-tint"><h3>Efficiency</h3><div class="result-display"><div style="display:flex; justify-content:space-between; align-items:center;"><span class="res-val neon-pink" id="yld_res" style="font-size:2rem;">0%</span></div><div class="yield-bar-bg"><div class="yield-bar-fill" id="yld_bar"></div></div></div></div>
+        </div>
+    </section>
+</main>
+
+<script>
+    function nav(id, el) { document.querySelectorAll('.tool-section').forEach(s => s.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); document.getElementById(id).classList.add('active'); el.classList.add('active'); if(window.innerWidth < 768) window.scrollTo(0,0); }
+    const getV = (id) => parseFloat(document.getElementById(id).value);
+    const getF = (id) => parseFloat(document.getElementById(id).value);
+    const setT = (id, txt) => document.getElementById(id).innerText = txt;
+    const fmt = (n) => { if(!n && n!==0) return "-"; if(Math.abs(n) < 0.001 && n!==0) return n.toExponential(3); return parseFloat(n.toFixed(4)); }
+    const smartVol = (l) => l < 0.001 ? parseFloat((l*1e6).toFixed(2)) + " µL" : parseFloat((l*1e3).toFixed(2)) + " mL";
+    function setMW(id, val) { document.getElementById(id).value = val; document.getElementById(id).dispatchEvent(new Event('input')); }
+
+    function showGuide(id, steps) {
+        const box = document.getElementById(id);
+        const content = document.getElementById(id + '_content');
+        box.style.display = 'block';
+        content.innerHTML = steps.map((s, i) => `
+            <div class="step-item">
+                <div class="step-num">${i+1}</div>
+                <div class="step-text">
+                    <h4>${s.title}</h4>
+                    <p>${s.desc}</p>
+                </div>
+            </div>
+        `).join('');
+    }
+    function hideGuide(id) { document.getElementById(id).style.display = 'none'; }
+
+    function calcMolarity() { 
+        const mw = getV('mol_mw'), m = getV('mol_mass') * getF('mol_mass_unit'), v = getV('mol_vol') * getF('mol_vol_unit'); 
+        if(mw && m && v) { 
+            const M = m / (mw * v); 
+            setT('res_m', fmt(M)); setT('res_mm', fmt(M*1000));
+            showGuide('mol_guide', [{title: "Record Data (บันทึกข้อมูล)", desc: `Label your container with <b>${fmt(M)} M</b>. (เขียนฉลากระบุความเข้มข้นให้ชัดเจน)`}, {title: "Check Solubility (ตรวจสอบการละลาย)", desc: "Ensure all solute is fully dissolved. If cloudy, gently heat or use a magnetic stirrer. (ตรวจสอบว่าสารละลายใสไม่มีตะกอน หากขุ่นให้ความร้อนอ่อนๆ หรือใช้เครื่องคนสาร)"}]);
+        } else { setT('res_m', "-"); setT('res_mm', "-"); hideGuide('mol_guide'); } 
+    }
+
+    function calcPrep() { 
+        const mw = getV('prep_mw'), c = getV('prep_conc')*getF('prep_conc_unit'), v = getV('prep_vol')*getF('prep_vol_unit'); 
+        if(mw && c && v) { 
+            const g = c * v * mw; 
+            setT('prep_res_g', fmt(g)); setT('prep_res_mg', fmt(g*1000));
+            showGuide('prep_guide', [{title: `Weigh Solute (ชั่งสารเคมี)`, desc: `Using a balance, weigh exactly <span class="step-highlight">${fmt(g)} g</span> of the solid. (ชั่งสารให้ได้น้ำหนักตามที่คำนวณ โดยใช้เครื่องชั่งทศนิยมตามความเหมาะสม)`}, {title: `Dissolve (ละลายเบื้องต้น)`, desc: `Transfer solute to a beaker. Add approx <span class="step-highlight">${smartVol(v*0.5)}</span> of solvent and stir until dissolved. (เทสารลงในบีกเกอร์ เติมน้ำประมาณครึ่งหนึ่งของปริมาตรเป้าหมายแล้วคนให้ละลาย)`}, {title: `Adjust Volume (ปรับปริมาตร)`, desc: `Transfer to a Volumetric Flask (Size ${smartVol(v)}) and fill solvent to the line. (เทใส่ขวดปรับปริมาตร แล้วเติมน้ำจนท้องน้ำตรงกับขีดบอกปริมาตรพอดี)`}]);
+        } else { setT('prep_res_g', "-"); setT('prep_res_mg', "-"); hideGuide('prep_guide'); }
+    }
+
+    function calcDil() { 
+        const c1=getV('dil_c1')*getF('dil_c1_unit'), c2=getV('dil_c2')*getF('dil_c2_unit'), v2=getV('dil_v2')*getF('dil_v2_unit'); 
+        if(c1 && c2 && v2) {
+            const v1 = (c2*v2)/c1;
+            setT('dil_res_v1', smartVol(v1));
+            const solvent = v2 - v1;
+            showGuide('dil_guide', [{title: "Pipette Stock (ปิเปตต์สารตั้งต้น)", desc: `Measure exactly <span class="step-highlight">${smartVol(v1)}</span> of the concentrated stock solution. (ตวงสารละลายเข้มข้นมาตามปริมาณที่คำนวณได้)`}, {title: "Combine (ผสมสาร)", desc: `Add it to a volumetric flask or container containing some solvent. (เทใส่ภาชนะที่มีตัวทำละลายรองรับอยู่แล้วบางส่วน)`}, {title: "Top up (ปรับปริมาตรสุดท้าย)", desc: `Add solvent until the total volume reaches <span class="step-highlight">${smartVol(v2)}</span>. (เติมตัวทำละลายจนปริมาตรครบตามเป้าหมาย)`}]);
+        } else { setT('dil_res_v1', "-"); hideGuide('dil_guide'); }
+    }
+
+    function calcSerial() {
+        const s = getV('ser_conc'), fac = getV('ser_fac'), vol = getV('ser_vol')*getF('ser_vol_unit'), n = getV('ser_steps');
+        const sumBox = document.getElementById('serial_summary'), tabBox = document.getElementById('serial_table');
+        const sUnit = document.getElementById('ser_unit').value;
+        if(s && fac && vol && n && fac > 1) {
+            const trans = vol/fac; const dil = vol - trans;
+            sumBox.style.display = 'block';
+            sumBox.innerHTML = `<div style="display:flex; align-items:flex-start; gap:15px;"><i class="ph-fill ph-flask" style="font-size:2rem; color:#34d399; filter:drop-shadow(0 0 5px rgba(52,211,153,0.5));"></i><div><h4 style="margin:0 0 5px 0; color:#f1f5f9;">Protocol (วิธีการเตรียม):</h4><div style="font-size:0.95rem; color:#cbd5e1; line-height:1.6;">1. Prepare <b>${n} tubes</b>, fill each with <span style="background:rgba(52,211,153,0.2); padding:2px 6px; border-radius:4px; font-weight:600; border:1px solid rgba(52,211,153,0.4); color:#34d399;">${smartVol(dil)}</span> of diluent. (เตรียมหลอด ${n} หลอด ใส่ตัวทำละลายหลอดละ ${smartVol(dil)})<br>2. Transfer <span style="background:rgba(52,211,153,0.2); padding:2px 6px; border-radius:4px; font-weight:600; border:1px solid rgba(52,211,153,0.4); color:#34d399;">${smartVol(trans)}</span> from Stock to Tube 1 and mix. (ดูดสารตั้งต้น ${smartVol(trans)} ใส่หลอดที่ 1 แล้วผสม)<br>3. Repeat transfer from Tube 1 → 2 → 3... (ทำซ้ำโดยดูดจากหลอดก่อนหน้าไปหลอดถัดไปเรื่อยๆ)</div></div></div>`;
+            let h = `<table><thead><tr><th>Tube</th><th>Conc (${sUnit})</th><th>Procedure</th></tr></thead><tbody>`;
+            let cur = s;
+            for(let i=1; i<=n; i++) { cur /= fac; h += `<tr><td><b>#${i}</b></td><td style="color:#34d399; font-weight:600; text-shadow:0 0 5px rgba(52,211,153,0.5);">${fmt(cur)}</td><td style="font-size:0.85rem; color:#cbd5e1;">Mix <b>${smartVol(trans)}</b> from ${i===1 ? 'Stock' : 'Tube '+(i-1)} <br>+ ${smartVol(dil)} diluent</td></tr>`; }
+            tabBox.innerHTML = h + `</tbody></table>`;
+        } else { sumBox.style.display = 'none'; tabBox.innerHTML = ''; }
+    }
+
+    function fillLiquid(t) { if(t==='HCl'){ setMW('liq_rho',1.19); setMW('liq_pct',37); setMW('liq_mw',36.46); } if(t==='H2SO4'){ setMW('liq_rho',1.84); setMW('liq_pct',98); setMW('liq_mw',98.08); } if(t==='Ethanol'){ setMW('liq_rho',0.789); setMW('liq_pct',99.8); setMW('liq_mw',46.07); } }
+    function calcLiquid() { const r=getV('liq_rho'), p=getV('liq_pct'), mw=getV('liq_mw'); if(r && p && mw) { const M = (r*p*10)/mw; setT('liq_res_m', fmt(M)); showGuide('liq_guide', [{title: "Safety First (ความปลอดภัย)", desc: "Concentrated acids/bases are dangerous. Always perform in a fume hood and add Acid to Water (A&W), never the reverse. (ระวังอันตราย! ควรทำในตู้ดูดควัน และจำเสมอว่า 'เทกรดลงน้ำ' ห้ามเทน้ำลงกรดเด็ดขาด)"}, {title: "Usage (การใช้งาน)", desc: `This liquid has a concentration of <b>${fmt(M)} M</b>. You can use this value in the 'Simple Dilution' tool to prepare weaker solutions. (ของเหลวนี้มีความเข้มข้น ${fmt(M)} M คุณสามารถนำค่านี้ไปใช้คำนวณต่อในเมนู Dilution ได้เลย)`}]); } else { setT('liq_res_m', "-"); hideGuide('liq_guide'); } }
+    function calcYield() { const t = getV('yld_theo'), a = getV('yld_act'); if(t && a) { const pct = (a/t)*100; setT('yld_res', pct.toFixed(1) + "%"); document.getElementById('yld_bar').style.width = Math.min(pct, 100) + "%"; } }
+    calcMolarity();
+</script>
+</body>
+</html>
